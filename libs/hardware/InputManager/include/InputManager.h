@@ -82,6 +82,11 @@ class InputManager {
   // Button names
   static const char* getButtonName(uint8_t buttonIndex);
 
+#ifdef DEV_MODE
+  void injectButton(uint8_t buttonIndex, bool pressed);
+  void clearInjection();
+#endif
+
  private:
   int getButtonFromADC(int adcValue, const int ranges[], int numButtons);
 
@@ -103,4 +108,9 @@ class InputManager {
   static constexpr unsigned long DEBOUNCE_DELAY = 5;
 
   static const char* BUTTON_NAMES[];
+
+#ifdef DEV_MODE
+  bool injectionActive = false;
+  uint8_t injectedState = 0;
+#endif
 };

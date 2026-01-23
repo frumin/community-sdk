@@ -45,6 +45,12 @@ int InputManager::getButtonFromADC(const int adcValue, const int ranges[], const
 }
 
 uint8_t InputManager::getState() {
+#ifdef DEV_MODE
+  if (injectionActive) {
+    return injectedState;
+  }
+#endif
+
   uint8_t state = 0;
 
   // Read GPIO1 buttons
@@ -143,3 +149,22 @@ const char* InputManager::getButtonName(const uint8_t buttonIndex) {
 bool InputManager::isPowerButtonPressed() const {
   return isPressed(BTN_POWER);
 }
+
+#ifdef DEV_MODE
+void InputManager::injectButton(uint8_t buttonIndex, bool pressed) {
+  injectionActive = true;
+  if (pressed) {
+    injectedState |= (1 << buttonIndex);
+  } else {
+    injectedState &= ~(1 << buttonIndex);
+    if (injectedState == 0) {
+      injectionActive = false;
+    }
+  }
+}
+
+void InputManager::clearInjection() {
+  injectionActive = false;
+  injectedState = 0;
+}
+#endif
