@@ -275,3 +275,20 @@ bool SDCardManager::removeDir(const char* path) {
 
   return sd.rmdir(path);
 }
+
+uint32_t SDCardManager::getCardSizeMB() {
+  if (!initialized) return 0;
+  const uint32_t clusterCount = sd.vol()->clusterCount();
+  const uint8_t sectorsPerCluster = sd.vol()->sectorsPerCluster();
+  // Each sector is 512 bytes; MB = sectors * 512 / 1048576 = sectors / 2048
+  const uint64_t totalSectors = static_cast<uint64_t>(clusterCount) * sectorsPerCluster;
+  return static_cast<uint32_t>(totalSectors / 2048);
+}
+
+uint32_t SDCardManager::getFreeSpaceMB() {
+  if (!initialized) return 0;
+  const uint32_t freeClusterCount = sd.vol()->freeClusterCount();
+  const uint8_t sectorsPerCluster = sd.vol()->sectorsPerCluster();
+  const uint64_t freeSectors = static_cast<uint64_t>(freeClusterCount) * sectorsPerCluster;
+  return static_cast<uint32_t>(freeSectors / 2048);
+}

@@ -38,6 +38,10 @@ class SDCardManager {
   bool openFileForWrite(const char* moduleName, const String& path, FsFile& file);
   bool removeDir(const char* path);
 
+  // Storage info helpers
+  uint32_t getCardSizeMB();
+  uint32_t getFreeSpaceMB();
+
  static SDCardManager& getInstance() { return instance; }
 
  private:
