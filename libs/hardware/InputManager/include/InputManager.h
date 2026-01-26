@@ -56,6 +56,12 @@ class InputManager {
   bool wasAnyReleased() const;
 
   /**
+   * Clears all pressed/released events. Call this when entering an activity to avoid
+   * processing stale button events from the previous activity.
+   */
+  void clearEvents();
+
+  /**
    * Returns the time between any button starting to be depressed and all buttons between released
    *
    * @return duration in milliseconds
@@ -94,6 +100,7 @@ class InputManager {
   uint8_t lastState;
   uint8_t pressedEvents;
   uint8_t releasedEvents;
+  uint8_t ignoredReleases;  // buttons whose next release should be ignored
   unsigned long lastDebounceTime;
   unsigned long buttonPressStart;
   unsigned long buttonPressFinish;

@@ -23,6 +23,7 @@ InputManager::InputManager()
       lastState(0),
       pressedEvents(0),
       releasedEvents(0),
+      ignoredReleases(0),
       lastDebounceTime(0),
       buttonPressStart(0),
       buttonPressFinish(0) {}
@@ -95,6 +96,13 @@ void InputManager::update() {
       pressedEvents = state & ~currentState;
       releasedEvents = currentState & ~state;
 
+      // Filter out ignored releases
+      releasedEvents &= ~ignoredReleases;
+      // Clear ignore flag for released buttons (so next press/release works normally)
+      ignoredReleases &= ~(currentState & ~state);
+      // Clear ignore flag for buttons that are pressed again
+      ignoredReleases &= ~pressedEvents;
+
       // If pressing buttons and wasn't before, start recording time
       if (pressedEvents > 0 && currentState == 0) {
         buttonPressStart = currentTime;
@@ -128,6 +136,12 @@ bool InputManager::wasReleased(const uint8_t buttonIndex) const {
 
 bool InputManager::wasAnyReleased() const {
   return releasedEvents > 0;
+}
+
+void InputManager::clearEvents() {
+  pressedEvents = 0;
+  releasedEvents = 0;
+  ignoredReleases = currentState;  // ignore release of currently-held buttons
 }
 
 unsigned long InputManager::getHeldTime() const {
